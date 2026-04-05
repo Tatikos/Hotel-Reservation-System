@@ -1,1 +1,6 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/UNm3yVvl)
+# Hotel Reservation System – RESTful API
+
+> **EPL425 – Internet Technologies · University of Cyprus · Spring 2025-2026**  
+> Homework 2: RESTful API served with Spring Boot
+
+---
