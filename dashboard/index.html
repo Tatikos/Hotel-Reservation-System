@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
+        <link href="css/custom.css" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN" crossorigin="anonymous" defer></script>
+        <script src="js/script.js" defer></script>
+    </head>
+    <body>
+        <div class="container">
+            <h3 id="title">Hotel Reservation System</h3>
+            <div class="row justify-content-center">                
+                <div class="col-12 col-sm-6">
+                    <h5 class="text-center">Logged in person</h5>
+                    <div class="mb-3 row">
+                        <label for="loginUsername" class="col-sm-2 col-form-label">Username</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="loginusername">
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="loginPassword" class="col-sm-2 col-form-label">Password</label>
+                        <div class="col-sm-10">
+                            <input type="password" class="form-control" id="loginpassword">
+                        </div>
+                    </div>
+                    <div id="alert" class="alert alert-danger d-none" role="alert">
+                        
+                    </div>
+                    <div class="mb-3 row">
+                        <div class="col-6">
+                            <button type="button" id="retrieveAllPersons" class="btn btn-success w-100">Retrieve All Persons</button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" id="retrieveAllReservations" class="btn btn-success w-100">Retrieve All Reservations</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr/>
+            <div class="row">                
+                <div class="col-12">
+                    <ul class="nav nav-tabs mb-3">
+                        <li class="nav-item">
+                          <a class="nav-link active" id="ex1-tab-1" data-bs-toggle="tab" href="#persontab">Persons</a>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                          <a class="nav-link" id="ex1-tab-2" data-bs-toggle="tab" href="#reservationtab">Reservations</a>
+                        </li>
+                    </ul>
+                    <!-- Tabs navs -->
+                      
+                    <!-- Tabs content -->
+                    <div class="tab-content">
+                        <div class="tab-pane container active" id="persontab">
+                            <div class="row">
+                                <form>
+                                    <input type="hidden" id="id">
+                                    <div class="mb-3 row">
+                                        <label for="inputUsername" class="col-sm-2 col-form-label">Username</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control" id="username">
+                                            <div class="error"><small id="usernameMissing"></small></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputRole" class="col-sm-2 col-form-label">Role</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-select" id="role" aria-label="Default select example">
+                                                <option selected>Select role</option>
+                                                <option value="1">GUEST</option>
+                                                <option value="2">MANAGER</option>
+                                            </select>
+                                            <div class="error"><small id="roleMissing"></small></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputPassword" class="col-sm-2 col-form-label">Password</label>
+                                        <div class="col-sm-10">
+                                            <input type="password" class="form-control" id="password">
+                                            <div class="error"><small id="passwordMissing"></small></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputFirstname" class="col-sm-2 col-form-label">Firstname</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control" id="firstname">
+                                            <div class="error"><small id="firstnameMissing"></small></div>
+                                        </div>
+                                    </div>                                
+                                    <div class="mb-3 row">
+                                        <label for="inputLastname" class="col-sm-2 col-form-label">Lastname</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control" id="lastname">
+                                            <div class="error"><small id="lastnameMissing"></small></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputDepartment" class="col-sm-2 col-form-label">City</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control" id="city">
+                                            <div class="error"><small id="cityMissing"></small></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputDateOfBirth" class="col-sm-2 col-form-label">Date of Birth</label>
+                                        <div class="col-sm-10">
+                                            <input type="date" class="form-control" id="dateOfBirth">
+                                            <div class="error"><small id="dateOfBirthMissing"></small></div>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="insertPerson" class="btn btn-primary">Insert Person</button>
+                                    <button type="button" id="editPerson" class="btn btn-warning d-none">Edit Person</button>
+                                    <button type="button" id="cancel" class="btn btn-secondary d-none">Cancel</button>
+                                    <button type="button" id="deleteAllPersons" class="btn btn-danger">Delete All Persons</button>
+                                </form>
+                            </div>
+                            <hr/>
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5>List of persons</h5>
+                                    <div class="mb-3 row">
+                                        <label for="inputCityName" class="col-12 col-sm-4 col-lg-2 col-form-label">Search by city:</label>
+                                        <div class="col-12 col-sm-8 col-lg-10">
+                                            <input type="text" class="form-control" id="citySearch">
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                            <tr>
+                                                <th scope="col">id</th>
+                                                <th scope="col">Username</th>
+                                                <th scope="col">Role</th>
+                                                <th scope="col">Firstname</th>
+                                                <th scope="col">Lastname</th>
+                                                <th scope="col">City</th>
+                                                <th scope="col">Date of Birth</th>
+                                                <th scope="col">Action</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="persons">
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane container fade" id="reservationtab">
+                            <div class="row">
+                                <form>
+                                    <input type="hidden" id="reservationId">
+                                    <input type="hidden" id="personId">                               
+                                    <div class="mb-3 row">
+                                        <label for="inputEmployeeName" class="col-sm-2 col-form-label">Person</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-select" id="personName" aria-label="Default select example">
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputStartDate" class="col-sm-2 col-form-label">Start Date</label>
+                                        <div class="col-sm-10">
+                                            <input type="date" class="form-control" id="startDate">
+                                            <div class="error"><small id="startDateMissing"></small></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputEndDate" class="col-sm-2 col-form-label">End Date</label>
+                                        <div class="col-sm-10">
+                                            <input type="date" class="form-control" id="endDate">
+                                            <div class="error"><small id="endDateMissing"></small></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputEndDate" class="col-sm-2 col-form-label">Valid</label>
+                                        <div class="col-sm-10 form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="valid">
+                                        </div>
+                                    </div>
+                                    <button type="button" id="insertReservation" class="btn btn-primary">Insert Reservation</button>
+                                    <button type="button" id="editReservation" class="btn btn-warning d-none">Edit Reservation</button>
+                                    <button type="button" id="cancel2" class="btn btn-secondary d-none">Cancel</button>
+                                    <button type="button" id="deleteAllReservations" class="btn btn-danger">Delete All Reservations</button>
+                                </form>
+                            </div>
+                            <hr/>
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5>List of reservations</h5>
+                                    <div class="mb-3 row">
+                                        <label for="inputStartDateSearch" class="col-12 col-sm-4 col-lg-3 col-form-label">Beginning from start date:</label>
+                                        <div class="col-12 col-sm-8 col-lg-9">
+                                            <input type="date" class="form-control" id="startDateSearch">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputEndDateSearch" class="col-12 col-sm-4 col-lg-3 col-form-label">Ending to end date:</label>
+                                        <div class="col-12 col-sm-8 col-lg-9">
+                                            <input type="date" class="form-control" id="endDateSearch">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputValidSearch" class="col-12 col-sm-4 col-lg-3 col-form-label">Valid:</label>
+                                        <div class="col-12 col-sm-8 col-lg-9 form-check form-switch">
+                                            <div class="wrapper">
+                                                <input type="range" name="points" onchange="threeStateToggle(this.value);" min="1" step="1" id="custom-toggle" class="tgl-def" max="3" value="2">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                            <tr>
+                                                <th scope="col">id</th>
+                                                <th scope="col">Person</th>
+                                                <th scope="col">Start Date</th>
+                                                <th scope="col">End Date</th>
+                                                <th scope="col">Valid</th>
+                                                <th scope="col">Action</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="reservations">
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tabs content -->
+                </div>
+            </div>
+        </div>
+    </body>
+</html>
