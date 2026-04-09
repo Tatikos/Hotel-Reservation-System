@@ -7,33 +7,14 @@ on:
     branches: [ "main", "master" ]
 
 jobs:
-  build:
-    name: Build & Test
+  # ── STAGE 1: Code Style & Quality ──────────────────────────────────────────
+  style-check:
+    name: 1. Spotless Formatting Check
     runs-on: ubuntu-latest
-
-    services:
-      # Spin up a real MySQL database for the integration tests
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: ""
-          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-          MYSQL_DATABASE: hrs
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping --silent"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
-
     steps:
-
-      # ── 1. Checkout source code ──────────────────────────────────────────────
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ── 2. Set up Java 21 ────────────────────────────────────────────────────
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -41,33 +22,50 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      # ── 3. Import the HRS database schema ───────────────────────────────────
-      - name: Import hrs.sql schema
-        run: mysql -h 127.0.0.1 -u root hrs < hrs.sql
+      - name: Run Spotless Check
+        run: mvn spotless:check 
 
-      # ── 4. Build the project (compile + package) ─────────────────────────────
-      - name: Build with Maven
-        run: mvn clean package -DskipTests
+  # ── STAGE 2: Build & Test ──────────────────────────────────────────────────
+  build-and-test:
+    name: 2. Build & Test
+    needs: style-check 
+    runs-on: ubuntu-latest
 
-      # ── 5. Run tests ──────────────────────────────────────────────────────────
-      - name: Run tests
-        run: mvn test
-        env:
-          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/hrs?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-          SPRING_DATASOURCE_USERNAME: root
-          SPRING_DATASOURCE_PASSWORD: ""
 
-      # ── 6. Verify the JAR was produced ──────────────────────────────────────
-      - name: Verify JAR artifact
-        run: |
-          JAR=$(find target -name "*.jar" ! -name "*sources*" | head -1)
-          echo "Built JAR: $JAR"
-          test -f "$JAR" && echo "✅ JAR exists" || (echo "❌ JAR not found" && exit 1)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      # ── 7. Upload JAR as a downloadable artifact ─────────────────────────────
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build and Run Tests
+        run: mvn clean verify
+
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: HRS-jar
           path: target/*.jar
           retention-days: 7
+
+  # ── STAGE 3: Security Scan ─────────────────────────────────────────────────
+  security-scan:
+    name: 3. Security & Vulnerability Scan
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          format: 'table'
+          exit-code: '1' 
+          severity: 'CRITICAL,HIGH'
