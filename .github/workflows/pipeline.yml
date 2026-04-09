@@ -47,13 +47,11 @@ jobs:
 
       # ── 4. Build the project (compile + package) ─────────────────────────────
       - name: Build with Maven
-        run: |
-          chmod +x mvnw
-          ./mvnw clean package -DskipTests
+        run: mvn clean package -DskipTests
 
       # ── 5. Run tests ──────────────────────────────────────────────────────────
       - name: Run tests
-        run: ./mvnw test
+        run: mvn test
         env:
           SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/hrs?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
           SPRING_DATASOURCE_USERNAME: root
