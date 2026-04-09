@@ -2,14 +2,18 @@ package cy.ac.ucy.cs.epl425.HRS;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest
-@TestPropertySource(properties = {
-    "spring.jpa.hibernate.ddl-auto=none",
-    "spring.datasource.url=jdbc:mysql://localhost:3306/hrs?useSSL=false&serverTimezone=UTC"
-})
+@Testcontainers
 class HrsApplicationTests {
+
+    @Container
+    @ServiceConnection
+    static MariaDBContainer<?> mariaDBContainer = new MariaDBContainer<>("mariadb:10.11");
 
     @Test
     void contextLoads() {
