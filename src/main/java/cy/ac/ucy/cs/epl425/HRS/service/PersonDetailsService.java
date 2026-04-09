@@ -9,16 +9,22 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-
 @Service
 public class PersonDetailsService implements UserDetailsService {
 
-    @Autowired
-    private PersonRepository personRepository;
+  @Autowired private PersonRepository personRepository;
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Person person = personRepository.findByUsername(username).orElseThrow(() ->new UsernameNotFoundException("Person not found with username: " + username));
-        return User.builder().username(person.getUsername()).password(person.getPassword()).roles(person.getRole().getName()).build();
-    }
+  @Override
+  public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    Person person =
+        personRepository
+            .findByUsername(username)
+            .orElseThrow(
+                () -> new UsernameNotFoundException("Person not found with username: " + username));
+    return User.builder()
+        .username(person.getUsername())
+        .password(person.getPassword())
+        .roles(person.getRole().getName())
+        .build();
+  }
 }
