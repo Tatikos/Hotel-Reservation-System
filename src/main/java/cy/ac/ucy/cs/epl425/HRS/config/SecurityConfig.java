@@ -3,6 +3,7 @@ package cy.ac.ucy.cs.epl425.HRS.config;
 import cy.ac.ucy.cs.epl425.HRS.exception.CustomAccessDeniedHandler;
 import cy.ac.ucy.cs.epl425.HRS.exception.CustomAuthenticationEntryPoint;
 import cy.ac.ucy.cs.epl425.HRS.service.PersonDetailsService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,82 +21,80 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.List;
-
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private PersonDetailsService personDetailsService;
+  @Autowired private PersonDetailsService personDetailsService;
 
-    @Autowired
-    private CustomAuthenticationEntryPoint authEntryPoint;
+  @Autowired private CustomAuthenticationEntryPoint authEntryPoint;
 
-    @Autowired
-    private CustomAccessDeniedHandler accessDeniedHandler;
+  @Autowired private CustomAccessDeniedHandler accessDeniedHandler;
 
+  @Bean
+  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    http.csrf(AbstractHttpConfigurer::disable)
+        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(
+            auth ->
+                auth.requestMatchers(HttpMethod.POST, "/api/persons/roleid/**")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/persons")
+                    .hasRole("MANAGER")
+                    .requestMatchers(HttpMethod.PUT, "/api/persons/**")
+                    .hasRole("MANAGER")
+                    .requestMatchers(HttpMethod.DELETE, "/api/persons/**")
+                    .hasRole("MANAGER")
+                    .requestMatchers(HttpMethod.GET, "/api/persons/**")
+                    .hasAnyRole("GUEST", "MANAGER")
+                    .requestMatchers(HttpMethod.GET, "/api/reservations")
+                    .hasRole("MANAGER")
+                    .requestMatchers(HttpMethod.DELETE, "/api/reservations/**")
+                    .hasRole("MANAGER")
+                    .requestMatchers(HttpMethod.GET, "/api/reservations/**")
+                    .hasAnyRole("GUEST", "MANAGER")
+                    .requestMatchers(HttpMethod.POST, "/api/reservations/**")
+                    .hasAnyRole("GUEST", "MANAGER")
+                    .requestMatchers(HttpMethod.PUT, "/api/reservations/**")
+                    .hasAnyRole("GUEST", "MANAGER")
+                    .anyRequest()
+                    .authenticated())
+        .httpBasic(basic -> basic.authenticationEntryPoint(authEntryPoint))
+        .exceptionHandling(
+            ex ->
+                ex.authenticationEntryPoint(authEntryPoint)
+                    .accessDeniedHandler(accessDeniedHandler))
 
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(AbstractHttpConfigurer::disable)
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+        // Wire our UserDetailsService
+        .userDetailsService(personDetailsService);
 
-            .sessionManagement(session ->
-                    session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+    return http.build();
+  }
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST,   "/api/persons/roleid/**").permitAll()
-                .requestMatchers(HttpMethod.GET,    "/api/persons").hasRole("MANAGER")
-                .requestMatchers(HttpMethod.PUT,    "/api/persons/**").hasRole("MANAGER")
-                .requestMatchers(HttpMethod.DELETE, "/api/persons/**").hasRole("MANAGER")
-                .requestMatchers(HttpMethod.GET,    "/api/persons/**").hasAnyRole("GUEST", "MANAGER")
-                .requestMatchers(HttpMethod.GET,    "/api/reservations").hasRole("MANAGER")
-                .requestMatchers(HttpMethod.DELETE, "/api/reservations/**").hasRole("MANAGER")
-                .requestMatchers(HttpMethod.GET,    "/api/reservations/**").hasAnyRole("GUEST", "MANAGER")
-                .requestMatchers(HttpMethod.POST,   "/api/reservations/**").hasAnyRole("GUEST", "MANAGER")
-                .requestMatchers(HttpMethod.PUT,    "/api/reservations/**").hasAnyRole("GUEST", "MANAGER")
-                .anyRequest().authenticated()
-            )
+  @Bean
+  public PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+  }
 
+  @Bean
+  public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
+      throws Exception {
+    return config.getAuthenticationManager();
+  }
 
-            .httpBasic(basic -> basic.authenticationEntryPoint(authEntryPoint))
+  @Bean
+  public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration config = new CorsConfiguration();
+    config.setAllowedOriginPatterns(List.of("*"));
+    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"));
+    config.setAllowedHeaders(List.of("*"));
+    config.setAllowCredentials(true);
+    config.setMaxAge(3600L);
 
-
-            .exceptionHandling(ex -> ex
-                    .authenticationEntryPoint(authEntryPoint)
-                    .accessDeniedHandler(accessDeniedHandler)
-            )
-
-            // Wire our UserDetailsService
-            .userDetailsService(personDetailsService);
-
-        return http.build();
-    }
-
-
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
-    }
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("*"));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"));
-        config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
-        config.setMaxAge(3600L);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return source;
-    }
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", config);
+    return source;
+  }
 }
