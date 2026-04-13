@@ -47,9 +47,6 @@ public class ReservationController {
           LocalDate endDate,
       @RequestParam(required = false) Boolean valid) {
     try {
-      if (startDate != null && endDate == null) {
-        endDate = LocalDate.now();
-      }
       List<Reservation> list = reservationRepository.findByFilters(startDate, endDate, valid);
       return list.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(list);
 
