@@ -16,17 +16,17 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
 
   private final ObjectMapper objectMapper = new ObjectMapper();
 
-
-
   /**
- * Handles authentication failures by intercepting the request and returning a structured JSON payload 
- * with a 401 Unauthorized status, error details, timestamp, and the requested URI path.
- *
- * @param request The HTTP request that resulted in the authentication error.
- * @param response The HTTP response where the custom 401 error JSON payload will be written.
- * @param authException The exception thrown by Spring Security due to missing or invalid authentication credentials.
- * @throws IOException If an input or output exception occurs while writing the JSON payload to the response stream.
- */
+   * Handles authentication failures by intercepting the request and returning a structured JSON
+   * payload with a 401 Unauthorized status, error details, timestamp, and the requested URI path.
+   *
+   * @param request The HTTP request that resulted in the authentication error.
+   * @param response The HTTP response where the custom 401 error JSON payload will be written.
+   * @param authException The exception thrown by Spring Security due to missing or invalid
+   *     authentication credentials.
+   * @throws IOException If an input or output exception occurs while writing the JSON payload to
+   *     the response stream.
+   */
   @Override
   public void commence(
       HttpServletRequest request,

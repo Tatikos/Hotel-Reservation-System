@@ -24,11 +24,10 @@ public class DataInitializer {
 
   @Autowired private PasswordEncoder passwordEncoder;
 
-
   /**
- * Initializes the database with a set of default test users (guests and managers) 
- * automatically upon application startup. Skips initialization if the persons table is already populated.
- */
+   * Initializes the database with a set of default test users (guests and managers) automatically
+   * upon application startup. Skips initialization if the persons table is already populated.
+   */
   @PostConstruct
   public void seedUsers() {
     if (personRepository.count() > 0) {
@@ -78,20 +77,19 @@ public class DataInitializer {
     log.info("DataInitializer: {} users created.", users.size());
   }
 
-
   /**
- * Constructs a new Person entity with the provided details, automatically encoding 
- * the raw password before assignment.
- *
- * @param username The unique username for the person.
- * @param rawPassword The plain text password to be encoded and stored.
- * @param role The Role assigned to the person (e.g., GUEST or MANAGER).
- * @param firstname The person's first name.
- * @param lastname The person's last name.
- * @param city The person's city of residence.
- * @param dob The person's date of birth.
- * @return The fully constructed and populated Person object.
- */
+   * Constructs a new Person entity with the provided details, automatically encoding the raw
+   * password before assignment.
+   *
+   * @param username The unique username for the person.
+   * @param rawPassword The plain text password to be encoded and stored.
+   * @param role The Role assigned to the person (e.g., GUEST or MANAGER).
+   * @param firstname The person's first name.
+   * @param lastname The person's last name.
+   * @param city The person's city of residence.
+   * @param dob The person's date of birth.
+   * @return The fully constructed and populated Person object.
+   */
   private Person build(
       String username,
       String rawPassword,
