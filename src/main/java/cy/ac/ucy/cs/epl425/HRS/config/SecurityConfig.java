@@ -31,6 +31,13 @@ public class SecurityConfig {
 
   @Autowired private CustomAccessDeniedHandler accessDeniedHandler;
 
+
+  /**
+ * Configures the HTTP security filter chain, defining CORS, stateless session management, role-based endpoint authorization, and custom exception handling.
+ *
+ * @param http The HttpSecurity object used to build the security configuration and authorization rules.
+ * @return The fully built and configured SecurityFilterChain.
+ */
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.csrf(AbstractHttpConfigurer::disable)
@@ -73,17 +80,35 @@ public class SecurityConfig {
     return http.build();
   }
 
+  /**
+ * Defines the password encoding mechanism used by the application for hashing and verifying user passwords.
+ *
+ * @return An instance of BCryptPasswordEncoder.
+ */
   @Bean
   public PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
   }
 
+
+  /**
+  * Exposes the AuthenticationManager as a Spring Bean so it can be injected and used for programmatic authentication across the application.
+  *
+  * @param config The exported authentication configuration from Spring Security.
+  * @return The application's configured AuthenticationManager instance.
+  */
   @Bean
   public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
       throws Exception {
     return config.getAuthenticationManager();
   }
 
+  
+  /**
+ * Configures Global CORS (Cross-Origin Resource Sharing) settings to allow requests from any origin, specifying allowed HTTP methods, headers, and credentials.
+ *
+ * @return A URL-based configuration source applying the CORS settings to all paths ("/**").
+ */
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration config = new CorsConfiguration();

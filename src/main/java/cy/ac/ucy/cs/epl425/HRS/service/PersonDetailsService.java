@@ -14,6 +14,15 @@ public class PersonDetailsService implements UserDetailsService {
 
   @Autowired private PersonRepository personRepository;
 
+
+  /**
+ * Loads a user's specific record during the Spring Security authentication process.
+ * Retrieves the Person entity by username and constructs a Spring Security UserDetails object containing their credentials and roles.
+ *
+ * @param username The username identifying the person whose details are to be retrieved.
+ * @return A UserDetails object populated with the user's username, password, and assigned roles.
+ * @throws UsernameNotFoundException If no person is found in the database matching the provided username.
+ */
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     Person person =

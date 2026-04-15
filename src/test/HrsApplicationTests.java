@@ -15,6 +15,12 @@ class HrsApplicationTests {
     @ServiceConnection
     static MariaDBContainer<?> mariaDBContainer = new MariaDBContainer<>("mariadb:10.11");
 
+
+    /**
+     * Verifies that the Spring application context loads successfully.
+     * This test also ensures that the configured MariaDB Testcontainer starts up 
+     * and connects properly before the application context initializes.
+     */
     @Test
     void contextLoads() {
     }
